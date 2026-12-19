@@ -1,0 +1,45 @@
+# Maple program to solve and generate results for the model problem in the manuscript.
+#
+with(plots);
+cps := 385;
+hs := 8933;
+ks := 401;
+as := 58*10^6;
+bs := 1.67*10^(-5);
+r := 0.05;
+cpf := 4179;
+hf := 997.1;
+kf := 0.613;
+af := 5.5*10^(-5);
+bf := 21*10^(-5);
+cpt := 765;
+ht := 3970;
+kt := 40;
+at := 3.5*10^6;
+bt := 0.85*10^(-5);
+M := 1;
+Da := 0.1;
+Pr := 6.2;
+Ec := 0.01;
+Rd := 0.5;
+Fr := 1;
+epsilon := 0.5;
+Bi := 0.5;
+lambda := 0.1;
+Gr := 1;
+Omega := 0.1;
+a1 := as/af;
+A1 := 1/(1 - r)^2.5;
+A2 := 1 - r + r*hs/hf;
+A3 := 1 + 3*(a1 - 1)*r/(a1 + 2 - (a1 - 1)*r);
+A4 := (ks + 2*kf - 2*r*(kf - ks))/(ks + 2*kf + r*(kf - ks));
+A5 := 1 - r + r*hs*cps/(hf*cpf);
+A6 := 1 - r + r*hs*bs/(hf*bf);
+fcns := {F(y), T(y)};
+sys := A1*((epsilon*y + 1)*diff(F(y), y $ 3) + epsilon*diff(F(y), y $ 2)) + A2*(F(y)*diff(F(y), y $ 2) - diff(F(y), y)*diff(F(y), y) + 1) - (M*A3 + A1/Da)*(diff(F(y), y) - 1) - A2*Fr*(diff(F(y), y) - 1)*(diff(F(y), y) - 1) + A6*Gr*T(y) = 0, (A4 + Rd)*((epsilon*y + 1)*diff(T(y), y $ 2) + epsilon*diff(T(y), y)) + Pr*A5*F(y)*diff(T(y), y) + Pr*Ec*A1*(epsilon*y + 1)*diff(F(y), y $ 2)*diff(F(y), y $ 2) + Pr*Ec*(M*A3 + A1/Da)*(diff(F(y), y) - 1)*(diff(F(y), y) - 1) + A2*Pr*Ec*Fr*(diff(F(y), y) - 1)*(diff(F(y), y) - 1)*(diff(F(y), y) - 1) = 0;
+p1 := dsolve({sys, (A4 + Rd)*D(T)(0) = Bi*(T(0) - 1), F(0) = 0, T(10) = 0, D(F)(0) = lambda*D(D(F))(0), D(F)(10) = 1}, fcns, type = numeric, method = bvp[midrich], abserr = 0.1e-9);
+Ns1 := (A4 + Rd)*(epsilon*y + 1)*diff(T(y), y)*diff(T(y), y)/((1 + Omega*T(y))*(1 + Omega*T(y))) + Pr*Ec*A1*(epsilon*y + 1)*diff(F(y), y $ 2)*diff(F(y), y $ 2)/(Omega*(1 + Omega*T(y))) + (Pr*Ec*(M*A3 + A1/Da)*(diff(F(y), y) - 1)*(diff(F(y), y) - 1) + A2*Pr*Ec*Fr*(diff(F(y), y) - 1)*(diff(F(y), y) - 1)*(diff(F(y), y) - 1))/(Omega*(1 + Omega*T(y)));
+Be1 := (A4 + Rd)*(epsilon*y + 1)*diff(T(y), y)*diff(T(y), y)/((1 + Omega*T(y))*(1 + Omega*T(y))*Ns1);
+p1u := odeplot(p1, [y, D(F)(y)], 0 .. 3, numpoints = 100, labels = ["y", "u"], style = line, color = black);
+plots[display]({p1u});
+
